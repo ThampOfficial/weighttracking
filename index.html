@@ -1,4 +1,6 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>โปรเจกต์ลดน้ำหนัก</title>
+<meta name="claude:search" content="A Thai weight-loss project tracker with tabs for morning and evening weigh-ins with a graph, a food log with calories and protein, a bowel movement log with a colour calendar and vegetable days, and settings for BMI and targets. Similar to a health diary or habit tracker.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
@@ -6,16 +8,16 @@
 /* Layout: a field notebook — day counter up top, three tabs, one column of working cards */
 :root{
   --bg:#F2F5F3; --surface:#FFFFFF; --sunk:#E8EEEB; --ink:#16201D; --muted:#5C6964; --line:#D6DFDB;
-  --am:#0D7A66; --pm:#C8572E; --goal:#7A6BC2; --good:#1E8A4C; --warn:#B7791F;
+  --am:#0D7A66; --pm:#C8572E; --goal:#7A6BC2; --good:#1E8A4C; --warn:#B7791F; --dia:#2F6FC4;
   --display:"Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;
   --body:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#101614; --surface:#18201D; --sunk:#202A26; --ink:#E6EEEA; --muted:#9AA8A2; --line:#2C3833;
-  --am:#3FC2A6; --pm:#F08A5D; --goal:#A99BF0; --good:#4CC17D; --warn:#E3A94A; color-scheme:dark}}
+  --am:#3FC2A6; --pm:#F08A5D; --goal:#A99BF0; --good:#4CC17D; --warn:#E3A94A; --dia:#6AA8F0; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#101614; --surface:#18201D; --sunk:#202A26; --ink:#E6EEEA; --muted:#9AA8A2; --line:#2C3833;
-  --am:#3FC2A6; --pm:#F08A5D; --goal:#A99BF0; --good:#4CC17D; --warn:#E3A94A; color-scheme:dark}
+  --am:#3FC2A6; --pm:#F08A5D; --goal:#A99BF0; --good:#4CC17D; --warn:#E3A94A; --dia:#6AA8F0; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.55;
@@ -56,6 +58,21 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid 
 .legend i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .chart{width:100%;height:auto;display:block}
 .chart text{fill:var(--muted);font:11px var(--body)}
+.pbtns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pbtn{font:600 15px var(--display);border:0;border-radius:12px;padding:12px 4px;color:#fff;cursor:pointer;min-height:64px}
+.pbtn span{display:block;font-size:22px;line-height:1.2}
+.pbtn.good{background:var(--good)}.pbtn.little{background:var(--warn)}.pbtn.diarrhea{background:var(--dia)}
+.vegbtn{font:600 15px var(--display);border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer;white-space:nowrap}
+.vegbtn[aria-pressed="true"]{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--surface))}
+.pcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.pcal .dw{text-align:center;font-size:12px;color:var(--muted)}
+.pd{aspect-ratio:1/1.05;border:0;border-radius:10px;background:var(--sunk);color:var(--muted);font:600 13px var(--body);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 2px;cursor:pointer;min-width:0}
+.pd small{font-size:11px;line-height:1;min-height:12px}
+.pd.good{background:var(--good);color:#fff}.pd.little{background:var(--warn);color:#fff}.pd.dia{background:var(--dia);color:#fff}
+.pd.fut{background:transparent;color:var(--line);cursor:default}.pd.blank{visibility:hidden}
+.pd.today{outline:2px solid var(--ink);outline-offset:1px}.pd.sel{box-shadow:inset 0 0 0 3px var(--am)}
+.pleg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted)}.pleg i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.stat.alert b{color:var(--pm)}
 .tbl{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -113,6 +130,7 @@ td.r,th.r{text-align:right}
   <nav class="tabs" role="tablist">
     <button role="tab" id="t-weight" aria-selected="true" data-tab="weight">น้ำหนัก</button>
     <button role="tab" id="t-food" aria-selected="false" data-tab="food">อาหาร</button>
+    <button role="tab" id="t-poop" aria-selected="false" data-tab="poop">ขับถ่าย</button>
     <button role="tab" id="t-set" aria-selected="false" data-tab="set">ตั้งค่า</button>
   </nav>
 
@@ -197,6 +215,45 @@ td.r,th.r{text-align:right}
   </div>
 
   <!-- SETTINGS -->
+  <!-- POOP -->
+  <div id="p-poop" class="wrap" style="gap:16px" hidden>
+    <section class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 id="pTitle">วันนี้</h2>
+        <button class="btn ghost sm" id="pToday" hidden>กลับวันนี้</button>
+      </div>
+      <div class="pbtns">
+        <button class="pbtn good" data-padd="good"><span>✅</span>ถ่ายดี</button>
+        <button class="pbtn little" data-padd="little"><span>🟡</span>นิดหน่อย</button>
+        <button class="pbtn diarrhea" data-padd="diarrhea"><span>💧</span>ท้องเสีย</button>
+      </div>
+      <div class="log" id="pLog"></div>
+      <div class="row" style="align-items:center">
+        <button class="vegbtn" id="pVeg" aria-pressed="false">🥦 กินผัก?</button>
+        <div class="field" style="flex:1 1 160px"><input id="pFood" maxlength="100" placeholder="วันนี้กินอะไร (สั้นๆ)" aria-label="วันนี้กินอะไร"></div>
+      </div>
+      <div class="small muted" id="pAuto"></div>
+    </section>
+    <section class="card">
+      <h2>สถิติขับถ่าย</h2>
+      <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div class="stat" id="pCurBox"><small>ไม่ถ่ายติดกันตอนนี้</small><b id="pCur">–</b></div>
+        <div class="stat"><small>ไม่ถ่ายติดกันนานสุด</small><b id="pLong">–</b></div>
+        <div class="stat"><small>วันที่ถ่าย เดือนนี้</small><b id="pMonth">–</b></div>
+        <div class="stat"><small>วันที่กินผัก 🥦 เดือนนี้</small><b id="pVegM">–</b></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 id="pCalT"></h2>
+        <div class="row" style="gap:6px"><button class="btn ghost sm" id="pPrev" aria-label="เดือนก่อน">‹</button><button class="btn ghost sm" id="pNext" aria-label="เดือนถัดไป">›</button></div>
+      </div>
+      <div class="pcal" id="pCal"></div>
+      <div class="pleg"><span><i style="background:var(--good)"></i>ถ่ายดี</span><span><i style="background:var(--warn)"></i>นิดหน่อย</span><span><i style="background:var(--dia)"></i>ท้องเสีย</span><span><i style="background:var(--sunk)"></i>ไม่ถ่าย</span><span>🥦 กินผัก</span></div>
+      <div class="small muted">กดทุกครั้งที่ถ่าย ไม่กด = ไม่ถ่าย · แตะวันในปฏิทินเพื่อแก้ย้อนหลัง · 🥦 ขึ้นเองถ้าในแท็บอาหารมีผัก</div>
+    </section>
+  </div>
+
   <div id="p-set" class="wrap" style="gap:16px" hidden>
     <section class="card">
       <h2>ข้อมูลร่างกายและเป้าหมาย</h2>
@@ -275,21 +332,21 @@ const B=[
 const BUILTIN=B.map((r,i)=>({id:'b'+i,name:r[0],cat:CATS[r[1]],k:r[2],p:r[3],u:r[4]||null,ug:r[5]||null,builtin:true}));
 
 /* State */
-const S={settings:{sex:'f',age:null,h:null,goal:null,act:1.375,pk:2,kcal:null},weights:{},foods:{},logs:{}};
+const S={settings:{sex:'f',age:null,h:null,goal:null,act:1.375,pk:2,kcal:null},weights:{},foods:{},logs:{},poop:{}};
 let mode='init', col=null; const chains={};
 const LS='diet92-v1';
-function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){Object.assign(S.settings,d.settings||{});S.weights=d.weights||{};S.foods=d.foods||{};S.logs=d.logs||{};}}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(LS)||'null');if(d){Object.assign(S.settings,d.settings||{});S.weights=d.weights||{};S.foods=d.foods||{};S.logs=d.logs||{};S.poop=d.poop||{};}}catch(e){}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 function persist(id,body){
   if(mode==='db'&&col){const ref=col.doc(id);chains[id]=(chains[id]||Promise.resolve()).then(()=>body?ref.set(body):ref.delete()).catch(e=>toast(e&&e.code==='quota_exceeded'?'พื้นที่เก็บข้อมูลเต็ม ลองลบรายการเก่า':'บันทึกไม่สำเร็จ ลองอีกครั้ง'));}
   else saveLocal();
 }
 function applySnap(snap){
-  const w={},f={},l={};let st=null;
+  const w={},f={},l={},pp={};let st=null;
   snap.docs.forEach(d=>{const v=d.data();if(!v)return;
-    if(d.id==='settings')st=v;else if(d.id.startsWith('w-'))w[v.date]=v;else if(d.id.startsWith('food-'))f[d.id]=v;else if(d.id.startsWith('log-'))l[v.date]=v;});
+    if(d.id==='settings')st=v;else if(d.id.startsWith('w-'))w[v.date]=v;else if(d.id.startsWith('food-'))f[d.id]=v;else if(d.id.startsWith('log-'))l[v.date]=v;else if(d.id.startsWith('p-')&&v.date)pp[v.date]=v;});
   if(st)S.settings=Object.assign({sex:'f',act:1.375,pk:2},st);
-  S.weights=w;S.foods=f;S.logs=l;renderAll();
+  S.weights=w;S.foods=f;S.logs=l;S.poop=pp;renderAll();
 }
 
 /* Derived */
@@ -417,12 +474,12 @@ function renderCalc(){const c=calc(),pt=proteinTarget(),lw=latestWeight(),s=S.se
   $('calcOut').innerHTML=items.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('');
   $('storeNote').textContent=mode==='db'?'ข้อมูลเก็บในบัญชีของคุณ เปิดจากเครื่องไหนก็เห็นข้อมูลเดียวกัน':mode==='local'?'ข้อมูลเก็บในเบราว์เซอร์เครื่องนี้เท่านั้น':'';
 }
-function renderAll(){renderHeader();renderWeights();fillWeightForm();renderFoodList();renderDay();renderCustom();renderCalc()}
+function renderAll(){renderPoop();renderHeader();renderWeights();fillWeightForm();renderFoodList();renderDay();renderCustom();renderCalc()}
 
 /* Events */
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   document.querySelectorAll('nav.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
-  ['weight','food','set'].forEach(t=>$('p-'+t).hidden=t!==b.dataset.tab);
+  ['weight','food','poop','set'].forEach(t=>$('p-'+t).hidden=t!==b.dataset.tab);
   if(b.dataset.tab==='set'){fillSettings();renderCalc()}});
 $('wDate').addEventListener('change',fillWeightForm);
 $('periods').addEventListener('click',e=>{const b=e.target.closest('[data-period]');if(!b)return;period=b.dataset.period;
@@ -458,6 +515,48 @@ $('customList').addEventListener('click',e=>{const b=e.target.closest('[data-fde
 $('sSave').addEventListener('click',()=>{S.settings={sex:$('sSex').value,age:num($('sAge').value),h:num($('sH').value),goal:num($('sGoal').value),act:num($('sAct').value)||1.375,pk:num($('sPk').value)||2,kcal:num($('sKcal').value)};
   persist('settings',S.settings);renderAll();toast('บันทึกการตั้งค่าแล้ว')});
 
+
+/* Poop (ขับถ่าย) */
+const PT={good:['✅','ถ่ายดี'],little:['🟡','นิดหน่อย'],diarrhea:['💧','ท้องเสีย']};
+let pSel=today();const _n=new Date();let pY=_n.getFullYear(),pM=_n.getMonth();
+const hasP=d=>!!(d&&d.logs&&d.logs.length);
+function pStatus(d){if(!hasP(d))return'';const t=d.logs.map(l=>l.type);return t.includes('diarrhea')?'dia':t.includes('good')?'good':'little'}
+function vegFoods(k){const v=new Set(BUILTIN.filter(f=>f.cat==='ผัก').map(f=>f.name));Object.values(S.foods).forEach(f=>{if(f&&f.cat==='ผัก')v.add(f.name)});
+  return [...new Set(((S.logs[k]&&S.logs[k].items)||[]).filter(i=>v.has(i.name)).map(i=>i.name))]}
+const isVeg=k=>!!(S.poop[k]&&S.poop[k].veg)||vegFoods(k).length>0;
+function pGet(k){const d=S.poop[k];return d?{date:k,logs:(d.logs||[]).slice(),veg:!!d.veg,food:d.food||''}:{date:k,logs:[],veg:false,food:''}}
+function pPut(k,d){if(!hasP(d)&&!d.veg&&!(d.food||'').trim()){delete S.poop[k];persist('p-'+k,null)}else{S.poop[k]=d;persist('p-'+k,d)}renderPoop()}
+function pStats(){const t=today();const first=Object.keys(S.poop).sort()[0];if(!first||first>t)return{cur:0,lng:0,on:false};
+  let run=0,lng=0;for(let k=first;k<=t;k=addDays(k,1)){if(hasP(S.poop[k]))run=0;else{run++;if(run>lng)lng=run}}return{cur:run,lng,on:true}}
+function renderPoop(){if(!$('p-poop'))return;const t=today(),k=pSel,d=pGet(k);
+  $('pTitle').textContent=(k===t?'วันนี้ · ':'')+thDate(k);$('pToday').hidden=k===t;
+  $('pLog').innerHTML=hasP(d)?d.logs.map(l=>`<div class="it"><div class="n">${PT[l.type][0]} ${PT[l.type][1]}</div><div class="v">${esc(l.time||'')}</div><button class="x" data-pdel="${esc(l.id)}" aria-label="ลบ">×</button></div>`).join(''):'<div class="empty">ยังไม่ได้บันทึก = ไม่ถ่าย</div>';
+  const vf=vegFoods(k);$('pVeg').setAttribute('aria-pressed',d.veg||vf.length>0);$('pVeg').textContent=d.veg||vf.length?'🥦 กินผักแล้ว':'🥦 กินผัก?';
+  $('pAuto').textContent=vf.length?'จากแท็บอาหาร: '+vf.join(', '):'';
+  if(document.activeElement!==$('pFood'))$('pFood').value=d.food||'';
+  const st=pStats();$('pCur').textContent=st.cur+' วัน';$('pLong').textContent=st.lng+' วัน';$('pCurBox').classList.toggle('alert',st.cur>=3);
+  const ym=_n.getFullYear()+'-'+pad(_n.getMonth()+1),dn=Number(t.slice(8));let pc=0,vc=0;
+  for(let i=1;i<=dn;i++){const kk=ym+'-'+pad(i);if(hasP(S.poop[kk]))pc++;if(isVeg(kk))vc++}
+  $('pMonth').textContent=pc+'/'+dn;$('pVegM').textContent=vc+'/'+dn;
+  const f=new Date(pY,pM,1),nd=new Date(pY,pM+1,0).getDate(),cur=pY===_n.getFullYear()&&pM===_n.getMonth();
+  $('pCalT').textContent=f.toLocaleDateString('th-TH',{month:'long',year:'numeric'});$('pNext').disabled=cur;
+  let h=['อา','จ','อ','พ','พฤ','ศ','ส'].map(w=>`<div class="dw">${w}</div>`).join('')+'<div class="pd blank"></div>'.repeat(f.getDay());
+  for(let i=1;i<=nd;i++){const kk=pY+'-'+pad(pM+1)+'-'+pad(i),dd=S.poop[kk],fut=kk>t,n=hasP(dd)?dd.logs.length:0;
+    h+=`<button class="pd ${fut?'fut':pStatus(dd)}${kk===t?' today':''}${kk===k?' sel':''}" data-pk="${kk}"${fut?' disabled':''}>${i}<small>${!fut&&isVeg(kk)?'🥦':''}${n>1?'×'+n:''}</small></button>`}
+  $('pCal').innerHTML=h}
+$('p-poop').addEventListener('click',e=>{const t=today();
+  const a=e.target.closest('[data-padd]');if(a){if(pSel>t)return;const d=pGet(pSel),n=new Date();
+    d.logs.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),type:a.dataset.padd,time:pSel===t?pad(n.getHours())+':'+pad(n.getMinutes()):''});
+    pPut(pSel,d);return toast(PT[a.dataset.padd][0]+' บันทึกแล้ว')}
+  const x=e.target.closest('[data-pdel]');if(x){const d=pGet(pSel);d.logs=d.logs.filter(l=>l.id!==x.dataset.pdel);pPut(pSel,d);return toast('ลบแล้ว')}
+  const c=e.target.closest('[data-pk]');if(c&&!c.disabled){pSel=c.dataset.pk;renderPoop();$('p-poop').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(e.target.closest('#pVeg')){const d=pGet(pSel);if(!d.veg&&vegFoods(pSel).length)return toast('มีผักในแท็บอาหารแล้ว');d.veg=!d.veg;pPut(pSel,d);return}
+  if(e.target.closest('#pToday')){pSel=t;pY=_n.getFullYear();pM=_n.getMonth();renderPoop();return}
+  if(e.target.closest('#pPrev')){pM--;if(pM<0){pM=11;pY--}renderPoop();return}
+  if(e.target.closest('#pNext')){pM++;if(pM>11){pM=0;pY++}renderPoop();return}});
+$('pFood').addEventListener('change',()=>{const d=pGet(pSel),v=$('pFood').value.trim().slice(0,100);if(v===d.food)return;d.food=v;pPut(pSel,d);toast('บันทึกแล้ว')});
+$('pFood').addEventListener('keydown',e=>{if(e.key==='Enter')$('pFood').blur()});
+
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2200)}
 
 /* Boot */
@@ -476,3 +575,5 @@ renderCats();renderPeriods();loadLocal();renderAll();
 })();
 })();
 </script>
+
+</body></html>
